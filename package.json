@@ -1,0 +1,25 @@
+{
+  "name": "odoo-reimbursement-management",
+  "version": "1.0.0",
+  "description": "**ReimburseFlow API** is an enterprise-grade Expense and Reimbursement Management backend designed to systematically handle, analyze, and synchronize employee expenses.",
+  "main": "index.js",
+  "scripts": {
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AmanPathan24/odoo-reimbursement-management.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/AmanPathan24/odoo-reimbursement-management/issues"
+  },
+  "homepage": "https://github.com/AmanPathan24/odoo-reimbursement-management#readme",
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

@@ -128,16 +128,19 @@ async function approveExpense(expenseId, userId, companyId, comment) {
       // If we are currently evaluating a structural rule step
       if (ruleStepOrderToEvaluate > 0) {
         const stepRes = await client.query(`
-          SELECT approver_id FROM approval_rule_steps 
+          SELECT required_role FROM approval_rule_steps 
           WHERE rule_id = $1 AND step_order = $2
         `, [expense.approval_rule_id, ruleStepOrderToEvaluate]);
 
         if (stepRes.rows.length === 0) {
           // No rule mapping found... fallback to automatic completion below
         } else {
-          // They explicitly mandate an approver
-          if (stepRes.rows[0].approver_id !== userId) {
-            const err = new Error('Forbidden: It is not your turn to approve this expense.');
+          // They explicitly mandate an approver group! Fetch the current caller's role!
+          const approverUserRes = await client.query('SELECT role FROM users WHERE id = $1', [userId]);
+          const approverRole = approverUserRes.rows[0].role;
+          
+          if (stepRes.rows[0].required_role !== approverRole) {
+            const err = new Error(`Forbidden: Expense is waiting for a ${stepRes.rows[0].required_role} to approve it.`);
             err.status = 403;
             throw err;
           }
@@ -167,6 +170,16 @@ async function approveExpense(expenseId, userId, companyId, comment) {
     `, [nextStatus, nextStep, expenseId]);
 
     await client.query('COMMIT');
+    
+    // ODOO INTEGRATION PUSH
+    if (nextStatus === 'approved') {
+      const odooService = require('../odoo/service');
+      // Fire-and-forget async wrapper logs natively
+      odooService.pushExpenseToOdoo(expenseId, companyId).catch(err => {
+        console.error('[Async Middleware] Odoo Sync Hook Failed cleanly:', err.message);
+      });
+    }
+
     return { success: true, message: `Expense advanced safely to status: ${nextStatus}` };
   } catch (error) {
     await client.query('ROLLBACK');

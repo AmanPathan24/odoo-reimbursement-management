@@ -14,9 +14,15 @@ app.get('/', (req, res) => {
   res.status(200).json({ success: true, message: 'ReimburseFlow API Running' });
 });
 
+const path = require('path');
+
+// Static hosting for image bounding
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
 // Global Error Handler enforcing uniform response
 app.use('/api/auth', require('./modules/auth/routes'));
 app.use('/api/users', require('./modules/users/routes'));
+app.use('/api/ocr', require('./modules/ocr/routes'));
 
 app.use((err, req, res, next) => {
   console.error(err.stack);

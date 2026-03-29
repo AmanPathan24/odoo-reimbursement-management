@@ -15,6 +15,9 @@ app.get('/', (req, res) => {
 });
 
 // Global Error Handler enforcing uniform response
+app.use('/api/auth', require('./modules/auth/routes'));
+app.use('/api/users', require('./modules/users/routes'));
+
 app.use((err, req, res, next) => {
   console.error(err.stack);
   res.status(err.status || 500).json({

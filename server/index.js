@@ -23,6 +23,7 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api/auth', require('./modules/auth/routes'));
 app.use('/api/users', require('./modules/users/routes'));
 app.use('/api/ocr', require('./modules/ocr/routes'));
+app.use('/api/expenses', require('./modules/expenses/routes'));
 
 app.use((err, req, res, next) => {
   console.error(err.stack);

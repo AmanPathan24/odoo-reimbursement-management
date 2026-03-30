@@ -23,16 +23,15 @@ When an **Employee** scans a receipt, OCR extracts data to auto-fill the expense
 
 ### Validated
 
-- [ ] (Pending implementation)
+- [x] **REQ-5:** Admin: Approval Rules - Configure sequential, conditional (percentage/specific approver), or hybrid rules. `IS MANAGER APPROVER` toggle. (Validated in Phase 06: final-uis)
+- [x] **REQ-6:** Admin: View Expenses - View all company expenses filterable by status, date, category, and employee. (Validated in Phase 06: final-uis)
+- [x] **REQ-7:** Admin: Override Approvals - Override pending approvals with an audit trail (`step_order = -1`). (Validated in Phase 06: final-uis)
+- [x] **REQ-10:** Employee: Expense History - View expenses filtered by Approved/Rejected/Pending tabs. (Validated in Phase 06: final-uis)
 
 ### Active
 
 - [ ] **Admin: User Management** - Create, assign, and change roles. Change manager relationships.
-- [ ] **Admin: Approval Rules** - Configure sequential, conditional (percentage/specific approver), or hybrid rules. `IS MANAGER APPROVER` toggle.
-- [ ] **Admin: View Expenses** - View all company expenses filterable by status, date, category, and employee.
-- [ ] **Admin: Override Approvals** - Override pending approvals with an audit trail (`step_order = -1`).
 - [ ] **Employee: Submit Expense** - OCR receipt scanning (Tesseract.js) to auto-fill amount, date, description, type, and merchant.
-- [ ] **Employee: Expense History** - View expenses filtered by Approved/Rejected/Pending tabs.
 - [ ] **Employee: Approval Status** - Real-time vertical timeline view of the current approval step.
 - [ ] **Manager: View Team Expenses** - View pending queue and all team expenses in the company base currency.
 - [ ] **Manager: Approvals & Escalation** - Approve, reject (with comments), or escalate expenses to the next level in the rule.
@@ -73,4 +72,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-29 after initialization*
+*Last updated: 2026-03-30 after Phase 06 completion*

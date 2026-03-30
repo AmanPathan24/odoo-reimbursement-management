@@ -35,4 +35,7 @@
 
 ---
 ## Traceability
-*(To be populated by Roadmap generation)*
+- **Phase 07: Live Currency Engine** → REQ-19, REQ-20
+- **Phase 08: OCR Pre-filling Pipeline** → REQ-16, REQ-18
+- **Phase 09: Core Approval Engine Routing** → REQ-21, REQ-24, REQ-25
+- **Phase 10: Manager Dashboards & Finalization** → REQ-17, REQ-22, REQ-23, REQ-26

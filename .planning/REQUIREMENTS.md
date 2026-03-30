@@ -3,9 +3,9 @@
 ## Active: Milestone v1.0 End-to-End Delivery
 
 ### 1. Employee Workflows
-- [ ] **REQ-16**: OCR pre-filling: Employee can upload a receipt image, and `Tesseract.js` will extract Date, Amount, Description, and Merchant to pre-fill the form, with fallback to manual entry.
+- [x] **REQ-16**: OCR pre-filling: Employee can upload a receipt image, and `Tesseract.js` will extract Date, Amount, Description, and Merchant to pre-fill the form, with fallback to manual entry.
 - [ ] **REQ-17**: Real-time approval timeline display on the employee dashboard for specific expenses.
-- [ ] **REQ-18**: Expense form captures local currency and stores both local and Base Currency snapshot simultaneously upon submission.
+- [x] **REQ-18**: Expense form captures local currency and stores both local and Base Currency snapshot simultaneously upon submission.
 
 ### 2. Core Engine & FX
 - [ ] **REQ-19**: FX `currencyService.js` pulls from `exchangerate-api.com` every 60m into in-memory cache to prevent rate limits.

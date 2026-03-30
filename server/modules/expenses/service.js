@@ -12,7 +12,19 @@ async function getExpense(expenseId, companyId) {
     throw new Error('Expense not found');
   }
   
-  return result.rows[0];
+  const expense = result.rows[0];
+  
+  const actionsRes = await db.query(`
+    SELECT aa.*, u.name as approver_name, u.role as approver_role
+    FROM approval_actions aa
+    LEFT JOIN users u ON aa.approver_id = u.id
+    WHERE aa.expense_id = $1
+    ORDER BY aa.acted_at DESC
+  `, [expenseId]);
+  
+  expense.approval_actions = actionsRes.rows;
+  
+  return expense;
 }
 
 async function submitExpense(expenseId, userId, companyId) {

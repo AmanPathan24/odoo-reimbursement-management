@@ -1,6 +1,6 @@
 # Roadmap v1.0
 
-## Phase 07: Live Currency Engine
+## Phase 7: Live Currency Engine
 **Goal:** Implement the foundation caching and service integrations for automated FX conversions using node.
 **Requirements:** REQ-19, REQ-20
 **Success Criteria:**
@@ -8,7 +8,7 @@
 2. The core system accurately pulls ISO currency codes from `restcountries` API.
 3. System logs errors cleanly when the FX API is unreachable and maintains identical previous cached fallback.
 
-## Phase 08: OCR Pre-filling Pipeline
+## Phase 8: OCR Pre-filling Pipeline
 **Goal:** Allow users to scan a receipt securely on the backend using `tesseract.js` without cloud constraints.
 **Requirements:** REQ-16, REQ-18
 **Success Criteria:**
@@ -16,7 +16,7 @@
 2. Form captures and stores both the original user inputted local amount and the exact base currency conversion scalar into PostgreSQL row.
 3. If OCR fails due to poor image resolution, the system explicitly defaults to a graceful manual entry warning.
 
-## Phase 09: Core Approval Engine Routing
+## Phase 9: Core Approval Engine Routing
 **Goal:** Implement the strict backend conditional loop that triggers specific management tier cascades when actions are taken.
 **Requirements:** REQ-21, REQ-24, REQ-25
 **Success Criteria:**

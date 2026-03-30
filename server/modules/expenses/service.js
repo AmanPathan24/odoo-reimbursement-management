@@ -50,9 +50,11 @@ async function submitExpense(expenseId, userId, companyId) {
       throw new Error('Only draft expenses can be submitted');
     }
 
-    // 2. Mock synchronous FX base conversion (assume 1.0 multiplier for this iteration)
-    const fxRate = 1.0; 
-    const amountInBase = expense.amount * fxRate;
+    // 2. Dynamically fetch the live FX scalar for the exact moment of confirmation (REQ-18 & Constraint D-03)
+    const FXService = require('../fx/currencyService');
+    const fxClient = new FXService();
+    const fxRate = await fxClient.getRate(expense.currency, expense.base_currency);
+    const amountInBase = parseFloat((expense.amount * fxRate).toFixed(2));
 
     // 3. Evaluate Rule matrix (Find the first rule where amount_in_base meets threshold, ordered by threshold desc)
     // If no rules exist, it will fallback to NULL
@@ -147,12 +149,25 @@ async function approveExpense(expenseId, userId, companyId, comment) {
         if (stepRes.rows.length === 0) {
           // No rule mapping found... fallback to automatic completion below
         } else {
-          // They explicitly mandate an approver group! Fetch the current caller's role!
+          // They explicitly mandate an approver group! Check if company has this role natively (REQ D-03 Stall Loop)
+          const reqRole = stepRes.rows[0].required_role;
+          
+          const companyRoleRes = await client.query('SELECT 1 FROM users WHERE company_id = $1 AND role = $2', [companyId, reqRole]);
+          if (companyRoleRes.rows.length === 0) {
+              await client.query(`
+                INSERT INTO approval_actions (expense_id, approver_id, step_order, action, comment)
+                VALUES ($1, $2, $3, 'escalated', $4)
+              `, [expenseId, userId, expense.current_step, `System Warning: Assigned role '${reqRole}' is missing in company hierarchy. Expense stalled.`]);
+              await client.query('COMMIT');
+              return { success: true, message: `Warning: Mandatory ${reqRole} missing in company hierarchy. Expense stalled safely in pending form.` };
+          }
+
+          // Fetch the current caller's role!
           const approverUserRes = await client.query('SELECT role FROM users WHERE id = $1', [userId]);
           const approverRole = approverUserRes.rows[0].role;
           
-          if (stepRes.rows[0].required_role !== approverRole) {
-            const err = new Error(`Forbidden: Expense is waiting for a ${stepRes.rows[0].required_role} to approve it.`);
+          if (reqRole !== approverRole) {
+            const err = new Error(`Forbidden: Expense is waiting for a ${reqRole} to approve it.`);
             err.status = 403;
             throw err;
           }
@@ -221,15 +236,21 @@ async function rejectExpense(expenseId, userId, companyId, comment) {
       throw new Error('Only pending expenses can be rejected');
     }
 
+    if (!comment || comment.trim().length < 10) {
+      const err = new Error('Rejection missing required explanation. (Must be at least 10 characters)');
+      err.status = 400;
+      throw err;
+    }
+
     // Log the override trace natively!
     await client.query(`
       INSERT INTO approval_actions (expense_id, approver_id, step_order, action, comment)
       VALUES ($1, $2, $3, 'rejected', $4)
     `, [expenseId, userId, expense.current_step, comment]);
 
-    // Truncate structural pipeline instantly closing state loop
+    // Truncate structural pipeline instantly closing state loop natively back to draft allowing user edit resubmission
     await client.query(`
-      UPDATE expenses SET status = 'rejected' WHERE id = $1
+      UPDATE expenses SET status = 'draft', current_step = 0 WHERE id = $1
     `, [expenseId]);
 
     await client.query('COMMIT');
@@ -242,9 +263,84 @@ async function rejectExpense(expenseId, userId, companyId, comment) {
   }
 }
 
+async function undoExpenseAction(expenseId, userId, companyId) {
+  const client = await db.pool.connect();
+  try {
+    await client.query('BEGIN');
+    
+    const expenseRes = await client.query(`
+      SELECT e.id, e.status, e.current_step
+      FROM expenses e
+      WHERE e.id = $1 AND e.company_id = $2
+      FOR UPDATE
+    `, [expenseId, companyId]);
+
+    if (expenseRes.rows.length === 0) throw new Error('Expense not found');
+    const expense = expenseRes.rows[0];
+
+    // Grab the very last action natively
+    const lastActionRes = await client.query(`
+      SELECT * FROM approval_actions
+      WHERE expense_id = $1
+      ORDER BY acted_at DESC LIMIT 1
+    `, [expenseId]);
+
+    if (lastActionRes.rows.length === 0) {
+        throw new Error('No actions exist to undo.');
+    }
+
+    const lastAction = lastActionRes.rows[0];
+
+    if (lastAction.approver_id !== userId) {
+        const err = new Error('Forbidden: You can only undo your own most recent action.');
+        err.status = 403;
+        throw err;
+    }
+
+    if (lastAction.action === 'undo') {
+        const err = new Error('Forbidden: Cannot undo an undo action cyclically.');
+        err.status = 400;
+        throw err;
+    }
+
+    // Append the reversal maintaining the block immutable boundary triggers natively!
+    await client.query(`
+      INSERT INTO approval_actions (expense_id, approver_id, step_order, action, comment)
+      VALUES ($1, $2, $3, 'undo', 'System Flag: User explicitly reverted their previous action')
+    `, [expenseId, userId, lastAction.step_order]);
+
+    // Recalculate status and steps safely symmetrically avoiding absolute block bounds
+    let nextStep = expense.current_step - 1;
+    if (nextStep < 1) nextStep = 1;
+    
+    let nextStatus = 'pending';
+    
+    if (lastAction.action === 'rejected') {
+        // Was shot back to draft functionally 0. Reverting brings the step back directly.
+        nextStep = lastAction.step_order;
+    } else if (lastAction.action === 'approved') {
+        // If it was fully approved, it drops the step order count symmetrically returning specifically to their desk
+        nextStep = lastAction.step_order;
+    }
+
+    await client.query(`
+      UPDATE expenses SET status = $1, current_step = $2 WHERE id = $3
+    `, [nextStatus, nextStep, expenseId]);
+
+    await client.query('COMMIT');
+    return { success: true, message: 'Previous step action has been safely reversed.' };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
 module.exports = {
   getExpense,
   submitExpense,
   approveExpense,
-  rejectExpense
+  rejectExpense,
+  undoExpenseAction
 };

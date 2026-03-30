@@ -1,0 +1,3 @@
+ALTER TABLE expenses 
+ADD COLUMN merchant VARCHAR(255),
+ADD COLUMN manual_entry_required BOOLEAN DEFAULT FALSE;

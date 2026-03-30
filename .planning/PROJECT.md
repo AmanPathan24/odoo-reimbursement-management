@@ -2,6 +2,17 @@
 
 **Core Value:** A locally-hosted, full-stack reimbursement management platform with production-grade modular Node.js services, raw SQL, proper RBAC, and a self-hosted OCR pipeline.
 
+## Current Milestone: v1.0 End-to-End Delivery
+
+**Goal:** Implement the entire remainder of the project backlog to produce a fully deployment-ready, interactive ReimburseFlow application.
+
+**Target features:**
+- Employee Submissions & OCR
+- Manager Actions & Approval Engine
+- Multi-Currency System
+- Admin Management
+- System Hardening
+
 ## What This Plugs Into
 
 **Users:**
@@ -72,4 +83,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-03-30 after Phase 06 completion*
+*Last updated: 2026-03-30 starting Milestone v1.0*
